@@ -99,7 +99,7 @@ Finalmente ya es posible programar la placa mediante west flash. Efectivamente p
 
 ![](https://cdn.discordapp.com/attachments/779014627337175090/780814153886990367/unknown.png)
 
-EJEMPLO DAC, ADC, LED E HILOS
+**EJEMPLO DAC, ADC, LED E HILOS**
 
 Se procede a hacer lo unión y simplificación de todos los ejemplos de Zephyr para DAC, ADC, LED E HILOS de tal manera que se realiza la integración de todos en un solo ejemplo denominado "adc_dac". Dicho código esta en este repositorio en donde se resalta:
 
