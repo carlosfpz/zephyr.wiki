@@ -1,13 +1,17 @@
-**Ejemplo DAC, ADC, LED, e hilos compilado con sistema operativo Zephyr para board nucleo_f767zi**
+**EJEMPLO DAC, ADC, LED E HILOS USANDO SISTEMA OPERATIVO ZEPHYR USANDO BOARD NUCLE F767ZI**
 
 https://docs.zephyrproject.org/latest/boards/arm/nucleo_f767zi/doc/index.html
-https://docs.zephyrproject.org/latest/boards/arm/nucleo_f207zg/doc/index.html
+
 
 Para entender el proceso se va a hacer la explicación de los módulos usados por aparte:
 
 **ADC**
 
-Zephyr si tiene soporte nativo para el ADC,  por lo tanto se va a trabajar con el ejemplo que se puede encontrar en: tests/drivers/adc/adc_api. Dentro de ese ejemplo encontramos el archivo scr/test_adc.c en donde tiene una lista de boards compatibles. La nucleo_f767zi no esta disponible pero existe una board baste similar (nucleo_f746ZG) por lo tanto se adiciona la siguiente linea de código para darle soporte a la placa con la que se va a trabajar: 
+Zephyr si tiene soporte nativo para el ADC:
+
+https://docs.zephyrproject.org/latest/boards/arm/nucleo_f207zg/doc/index.html
+
+Por lo tanto se va a trabajar con el ejemplo que se puede encontrar en: tests/drivers/adc/adc_api. Dentro de ese ejemplo encontramos el archivo scr/test_adc.c en donde tiene una lista de boards compatibles. La nucleo_f767zi no esta disponible pero existe una board baste similar (nucleo_f746ZG) por lo tanto se adiciona la siguiente linea de código para darle soporte a la placa con la que se va a trabajar: 
 
 defined(CONFIG_BOARD_NUCLEO_F767ZI) || \
 
@@ -27,5 +31,26 @@ minicom -D /dev/ttyACM0
 
 ![](https://media.discordapp.net/attachments/781845445273845770/783363623774715954/unknown.png)
 
-Procedemos a compilar el ejemplo: (Yo hice una copia del ejemplo llamada adc_api2)
+Procedemos a compilar el ejemplo: (Se hizo una copia del ejemplo "adc_api" y se nombro como "adc_api2")
+
+![](https://cdn.discordapp.com/attachments/781845445273845770/783364168392245318/unknown.png)
+
+Unimos el pin PA0 con GND. Grabamos la placa y obtenemos la siguiente información:
+
+![](https://cdn.discordapp.com/attachments/781845445273845770/783365092438835260/unknown.png)
+
+Se resalta que en la información obtenida aparecen errores que tan solo aparecen al puentear el pin con GND.
+
+Unimos el pin PA0 con 3.3V. Grabamos la placa y obtenemos la siguiente información:
+
+![](https://cdn.discordapp.com/attachments/781845445273845770/783365629364142141/unknown.png)
+
+Se resalta que un ADC de 12 bits da como maximo un valor de 4095 en decimal o FFF en hexadecimal. Para este caso en la prueba one_channel obtuvimos un valor 0xFFC correspondiente a un valor de 4092 en decimal lo cual es bastante aproximado al valor esperado.
+
+Como ultimo ejemplo se realiza un divisor de tensión para ingresar un valor aproximado a la mitad de VCC (1.65V) y se procede a programar la placa obteniendo:
+
+![](https://cdn.discordapp.com/attachments/781845445273845770/783366781955866664/unknown.png)
+
+Se obtiene un valor de 0x07bf = 1983 en decimal. El resultado esperado es igual a (4095 / 2 ) = 2047. No se hizo el ajuste del voltaje con un potenciómetro sino se hizo un divisor de voltaje con resistencias las cuales no son muy precisas por lo tanto da esa diferencia de lectura. Por lo tanto podemos comprobar que efectivamente el ADC funciona correctamente.
+
 **DAC**
