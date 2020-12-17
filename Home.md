@@ -54,3 +54,55 @@ Como ultimo ejemplo se realiza un divisor de tensión para ingresar un valor apr
 Se obtiene un valor de 0x07bf = 1983 en decimal. El resultado esperado es igual a (4095 / 2 ) = 2047. No se hizo el ajuste del voltaje con un potenciómetro sino se hizo un divisor de voltaje con resistencias las cuales no son muy precisas por lo tanto da esa diferencia de lectura. Por lo tanto podemos comprobar que efectivamente el ADC funciona correctamente.
 
 **DAC**
+
+Trabajando con la board nucleo_f767zi (https://docs.zephyrproject.org/latest/boards/arm/nucleo_f767zi/doc/index.html) no es posible usar DAC ya que no tiene el modulo de Zephyr para DAC. Supuestamente la nucloe_f207 ( https://docs.zephyrproject.org/latest/boards/arm/nucleo_f207zg/doc/index.html) si tiene soporte pero para la 207 no compila el ejemplo que trae Zephyr de DAC: west build -p auto -b nucleo_f207zg samples/drivers/dac sacando el siguiente error:
+
+![](https://media.discordapp.net/attachments/779014627337175090/779015722529587260/unknown.png?width=1230&height=702)
+
+Con la nucleo_l152re (https://docs.zephyrproject.org/latest/boards/arm/nucleo_l152re/doc/index.html) si compila el ejemplo (west build -p auto -b nucleo_l152re samples/drivers/dac):
+
+![](https://cdn.discordapp.com/attachments/779014627337175090/779019303055523930/unknown.png)
+
+Para darle soporte a la placa se requiere realizar los siguientes pasos:
+
+1. En: zephyrproject\zephyr\soc\arm\st_stm32\stm32f7\soc.h
+
+Adicionar:
+
+#ifdef CONFIG_DAC_STM32
+#include <stm32f7xx_ll_dac.h>
+#endif
+
+2. En: zephyrproject\zephyr\samples\drivers\dac\sample.yaml
+Modificar la siguiente linea:
+
+arduino_zero frdm_k64f nucleo_f091rc nucleo_g431rb nucleo_l073rz nucleo_l152re nucleo_F767ZI
+
+3 En: zephyrproject\zephyr\samples\drivers\dac\src\main.c
+Adicionar
+
+#if defined(CONFIG_BOARD_NUCLEO_F091RC)  \
+    defined(CONFIG_BOARD_NUCLEO_G431RB)  \
+    defined(CONFIG_BOARD_NUCLEO_L073RZ)  \
+    defined(CONFIG_BOARD_NUCLEO_F767ZI)  \
+    defined(CONFIG_BOARD_NUCLEO_L152RE)
+4. En zephyrproject/zephyr/drivers/stm32/pinmux_stm32f7.h adicionar:
+
+#define STM32F7_PINMUX_FUNC_PA4_DAC_OUT1  \ 
+    STM32_MODER_ANALOG_MODE
+
+De esta manera usando west build -p auto -b nucleo_f767zi samples/drivers/dac ya es posible compilar el codigo:
+
+![](https://cdn.discordapp.com/attachments/779014627337175090/780813686926737448/unknown.png)
+
+Finalmente ya es posible programar la placa mediante west flash. Efectivamente por el pin PA4 sale un voltaje usando el modulo DAC (Empieza en 0V, progresivamente va subiendo hasta 3.3V, vuelve a 0V y repite el proceso):
+
+![](https://cdn.discordapp.com/attachments/779014627337175090/780814153886990367/unknown.png)
+
+EJEMPLO DAC, ADC, LED E HILOS
+
+Se procede a hacer lo unión y simplificación de todos los ejemplos de Zephyr para DAC, ADC, LED E HILOS de tal manera que se realiza la integración de todos en un solo ejemplo denominado "adc_dac". Dicho código esta en este repositorio en donde se resalta:
+
+prj.conf: Se activan los componentes a usar:
+
+main.c: Programa principal. El código esta dividido por secciones en donde se muestra que elementos se usan para el DAC, ADC, LED e hilos. Mediante el DAC se genera una señal de diente de sierra la cual puede ser retroalimentada y leida usando el puerto ADC. Mediante el uso de hilos se generar tareas en diferentes para el uso del DAC, ADC y LED. 
